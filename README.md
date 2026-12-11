@@ -100,7 +100,7 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:8080
 
 ### Prerequisites
 
-* Node.js 18+ and pnpm (or npm)
+* Node.js 22.12+ and npm
 * Java 17+
 * Maven
 
@@ -119,9 +119,6 @@ Backend will start on [http://localhost:8080](http://localhost:8080).
 
 ```bash
 cd frontend
-pnpm install
-pnpm dev
-# or
 npm install && npm run dev
 ```
 

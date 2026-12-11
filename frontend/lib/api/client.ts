@@ -161,10 +161,15 @@ export async function apiRequest(path: string, options: RequestOptions = {}): Pr
 async function parseBody<T>(response: Response): Promise<T> {
   if (response.status === 204) return undefined as T
   const contentType = response.headers.get("content-type") ?? ""
-  if (contentType.includes("application/json")) {
-    return (await response.json()) as T
+  const text = await response.text()
+  if (!contentType.includes("application/json")) return text as T
+  try {
+    return JSON.parse(text) as T
+  } catch (error) {
+    // The backend labels plain strings as JSON whenever the request accepts JSON.
+    if (/^\s*[[{]/.test(text)) throw error
+    return text as T
   }
-  return (await response.text()) as T
 }
 
 type MethodOptions = Omit<RequestOptions, "method">

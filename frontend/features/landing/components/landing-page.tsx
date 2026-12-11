@@ -2,8 +2,8 @@
 
 import Link from "next/link"
 import { useTranslations } from "next-intl"
-import { Github } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { GithubIcon } from "@/components/ui/github-icon"
 import { ModeToggle } from "@/components/layout/mode-toggle"
 import { CopyCommand } from "@/features/landing/components/copy-command"
 import { LinkCountdownCard } from "@/features/landing/components/link-countdown"
@@ -66,7 +66,7 @@ export function LandingPage() {
             <ModeToggle />
             <Button variant="ghost" size="icon" asChild className="hidden sm:inline-flex">
               <a href={REPO_URL} aria-label={t("nav.github")}>
-                <Github className="h-5 w-5" />
+                <GithubIcon className="h-5 w-5" />
               </a>
             </Button>
             <Button variant="outline" size="sm" asChild className="hidden sm:inline-flex">
@@ -208,7 +208,7 @@ export function LandingPage() {
             </Button>
             <Button size="lg" variant="outline" asChild>
               <a href={REPO_URL}>
-                <Github className="h-4 w-4 mr-2" />
+                <GithubIcon className="h-4 w-4 mr-2" />
                 {t("close.github")}
               </a>
             </Button>

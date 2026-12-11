@@ -46,6 +46,20 @@ describe("api client", () => {
     await expect(api.post("/share", { json: { fileId: 1 } })).resolves.toBe("File shared successfully")
   })
 
+  // The backend labels plain strings as JSON whenever the request accepts JSON.
+  it("returns plain text bodies labelled as JSON as strings", async () => {
+    const body = "User registered successfully. Verification code sent to email."
+    mockFetch(() => new Response(body, { headers: { "Content-Type": "application/json" } }))
+
+    await expect(api.post("/auth/register", { json: {} })).resolves.toBe(body)
+  })
+
+  it("rejects a truncated JSON document", async () => {
+    mockFetch(() => new Response('[{"id":1', { headers: { "Content-Type": "application/json" } }))
+
+    await expect(api.get("/share/public/list")).rejects.toThrow(SyntaxError)
+  })
+
   it("does not send a token for public requests", async () => {
     const calls = mockFetch(() => json({ accessToken: "a", refreshToken: "r" }))
 

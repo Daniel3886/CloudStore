@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class S3ObjectDto {
+class S3ObjectDto {
     private Long id;
     private String key;
     private Long size;

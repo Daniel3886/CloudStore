@@ -8,7 +8,7 @@ import org.springframework.mail.javamail.*;
 import org.springframework.stereotype.Service;
 
 @Service
-public class EmailService {
+class EmailService {
 
     @Autowired
     private JavaMailSender mailSender;

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/share")
 @RequiredArgsConstructor
-public class FileSharingController {
+class FileSharingController {
 
     private final FileSharingService fileSharingService;
 

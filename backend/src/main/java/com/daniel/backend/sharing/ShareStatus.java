@@ -1,6 +1,6 @@
 package com.daniel.backend.sharing;
 
-public enum ShareStatus {
+enum ShareStatus {
     PENDING,
     ACCEPTED,
     DECLINED

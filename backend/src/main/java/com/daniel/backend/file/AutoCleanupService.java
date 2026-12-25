@@ -6,7 +6,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 @Service
-public class AutoCleanupService {
+class AutoCleanupService {
 
     public static final int TRASH_RETENTION_DAYS = 30;
 

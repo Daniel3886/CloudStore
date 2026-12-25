@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 @AllArgsConstructor
-public class AuditLogDto {
+class AuditLogDto {
     private String action;
     private String performedBy;
     private String description;

@@ -13,7 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/file")
-public class StorageController {
+class StorageController {
 
     @Autowired
     private StorageService service;

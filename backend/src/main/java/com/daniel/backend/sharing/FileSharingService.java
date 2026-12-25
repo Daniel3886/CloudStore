@@ -15,7 +15,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 @Service
-public class FileSharingService {
+class FileSharingService {
 
     @Autowired
     private UserRepo userRepo;

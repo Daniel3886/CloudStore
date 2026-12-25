@@ -18,7 +18,7 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
 
 @Service
-public class PublicFileSharingService {
+class PublicFileSharingService {
 
     @Autowired
     private FileRepo fileRepo;

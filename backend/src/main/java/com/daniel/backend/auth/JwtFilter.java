@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
-public class JwtFilter extends OncePerRequestFilter {
+class JwtFilter extends OncePerRequestFilter {
 
     @Autowired
     private JwtService jwtService;

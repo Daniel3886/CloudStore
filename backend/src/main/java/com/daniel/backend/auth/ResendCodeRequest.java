@@ -3,6 +3,6 @@ package com.daniel.backend.auth;
 import lombok.Data;
 
 @Data
-public class ResendCodeRequest {
+class ResendCodeRequest {
     private String email;
 }

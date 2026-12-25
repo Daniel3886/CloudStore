@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class SharedFileDto {
+class SharedFileDto {
     private Long permissionId;
     private Long fileId;
     private String displayName;

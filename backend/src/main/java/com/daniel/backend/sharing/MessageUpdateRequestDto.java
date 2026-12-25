@@ -3,6 +3,6 @@ package com.daniel.backend.sharing;
 import lombok.Data;
 
 @Data
-public class MessageUpdateRequestDto {
+class MessageUpdateRequestDto {
     private String message;
 }

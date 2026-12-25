@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/activity")
 @RequiredArgsConstructor
-public class AuditLogController {
+class AuditLogController {
 
     private final AuditLogService auditLogService;
 

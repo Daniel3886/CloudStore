@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/share/public")
 @RequiredArgsConstructor
-public class PublicFileSharingController {
+class PublicFileSharingController {
 
     private final PublicFileSharingService publicSharingService;
 

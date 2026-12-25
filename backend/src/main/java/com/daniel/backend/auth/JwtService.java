@@ -13,7 +13,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 @Service
-public class JwtService {
+class JwtService {
 
     @Value("${JWT_SECRET_KEY}")
     private String secretKey;

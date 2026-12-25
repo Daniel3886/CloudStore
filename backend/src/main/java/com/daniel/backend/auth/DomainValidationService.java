@@ -5,7 +5,7 @@ import org.xbill.DNS.*;
 import org.xbill.DNS.Record;
 
 @Service
-public class DomainValidationService {
+class DomainValidationService {
 
     public boolean isDomainValid(String email) {
         try {

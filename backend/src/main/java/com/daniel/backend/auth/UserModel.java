@@ -4,7 +4,7 @@ import java.util.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-public class UserModel implements UserDetails {
+class UserModel implements UserDetails {
 
     private final Users user;
 

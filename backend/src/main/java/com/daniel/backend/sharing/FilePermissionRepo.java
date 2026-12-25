@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface FilePermissionRepo extends JpaRepository<FilePermission, Long> {
+interface FilePermissionRepo extends JpaRepository<FilePermission, Long> {
 
     List<FilePermission> findBySharedWithEmail(String email);
 

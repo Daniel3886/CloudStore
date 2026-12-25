@@ -9,7 +9,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class AuditLog {
+class AuditLog {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

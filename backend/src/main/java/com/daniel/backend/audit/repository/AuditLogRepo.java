@@ -1,14 +1,13 @@
 package com.daniel.backend.audit.repository;
 
 import com.daniel.backend.audit.entity.AuditLog;
+import java.time.LocalDateTime;
+import java.util.List;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
-import java.time.LocalDateTime;
-import java.util.List;
 
 public interface AuditLogRepo extends JpaRepository<AuditLog, Long> {
 
@@ -26,4 +25,3 @@ public interface AuditLogRepo extends JpaRepository<AuditLog, Long> {
     @Query("SELECT a FROM AuditLog a WHERE a.performedBy = :user AND a.timestamp >= :from ORDER BY a.timestamp DESC")
     List<AuditLog> findRecentActions(@Param("user") String user, @Param("from") LocalDateTime from);
 }
-

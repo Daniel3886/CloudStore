@@ -4,22 +4,20 @@ import com.daniel.backend.auth.entity.Users;
 import com.daniel.backend.file.entity.Files;
 import com.daniel.backend.sharing.dto.ShareStatus;
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.time.LocalDateTime;
-
 
 @Entity
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@Table(name = "file_permission", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"file_id", "shared_with_user_id"})
-})
+@Table(
+        name = "file_permission",
+        uniqueConstraints = {@UniqueConstraint(columnNames = {"file_id", "shared_with_user_id"})})
 public class FilePermission {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -44,5 +42,4 @@ public class FilePermission {
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
     private ShareStatus status;
-
 }

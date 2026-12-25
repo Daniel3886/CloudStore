@@ -1,10 +1,9 @@
 package com.daniel.backend.file.dto;
 
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
 
 @Data
 @AllArgsConstructor
@@ -20,4 +19,3 @@ public class S3ObjectDto {
     /** When the nightly cleanup will permanently delete the file; null for files that are not in Trash. */
     private Instant purgeAt;
 }
-

@@ -7,5 +7,4 @@ public class ShareFileRequestDto {
     private Long fileId;
     private String targetUserEmail;
     private String message;
-
 }

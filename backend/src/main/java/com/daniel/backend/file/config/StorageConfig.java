@@ -28,9 +28,5 @@ public class StorageConfig {
                 .region(Region.of(region))
                 .credentialsProvider(StaticCredentialsProvider.create(credentials))
                 .build();
-
     }
-
-
-
 }

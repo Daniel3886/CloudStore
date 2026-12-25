@@ -1,8 +1,6 @@
 package com.daniel.backend.auth.dto;
 
 import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
 
 @Data
 public class TokenResponse {

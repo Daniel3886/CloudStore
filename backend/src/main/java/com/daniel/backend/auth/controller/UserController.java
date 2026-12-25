@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-
 @RestController
 @RequestMapping("/auth")
 public class UserController {
@@ -30,19 +29,12 @@ public class UserController {
     @PostMapping("/register")
     public ResponseEntity<String> register(@RequestBody RegisterRequest request) {
         return ResponseEntity.ok(
-                authService.register(
-                        request.getUsername(),
-                        request.getEmail(),
-                        request.getPassword()
-                )
-        );
+                authService.register(request.getUsername(), request.getEmail(), request.getPassword()));
     }
 
     @PostMapping("/resend-code")
     public ResponseEntity<String> resendCode(@RequestBody ResendCodeRequest request) {
-        return ResponseEntity.ok(
-                authService.resendVerificationCode(request.getEmail())
-        );
+        return ResponseEntity.ok(authService.resendVerificationCode(request.getEmail()));
     }
 
     @GetMapping("/validate")
@@ -93,17 +85,12 @@ public class UserController {
     @GetMapping("/me")
     public ResponseEntity<UserProfileResponse> getProfile(@RequestHeader("Authorization") String authHeader) {
         String token = authHeader.replace("Bearer ", "");
-        String email = jwtService.extractEmail(token); 
-        Users user = repo.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+        String email = jwtService.extractEmail(token);
+        Users user = repo.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
 
-        return ResponseEntity.ok(new UserProfileResponse(
-                user.getUsername(),
-                user.getEmail(),
-                user.isVerified()
-        ));
+        return ResponseEntity.ok(new UserProfileResponse(user.getUsername(), user.getEmail(), user.isVerified()));
     }
-    
+
     @PostMapping("/change-password")
     public ResponseEntity<ChangePasswordRequest> changePassword(@RequestBody ChangePasswordRequest request) {
         authService.changePassword(request);

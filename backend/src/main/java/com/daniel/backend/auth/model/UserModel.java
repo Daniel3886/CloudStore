@@ -1,10 +1,9 @@
 package com.daniel.backend.auth.model;
 
 import com.daniel.backend.auth.entity.Users;
+import java.util.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-
-import java.util.*;
 
 public class UserModel implements UserDetails {
 

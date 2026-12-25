@@ -1,9 +1,8 @@
 package com.daniel.backend.auth.entity;
 
 import jakarta.persistence.*;
-import lombok.*;
-
 import java.time.LocalDateTime;
+import lombok.*;
 
 @Entity
 @Table(name = "users")
@@ -33,6 +32,7 @@ public class Users {
 
     @Column(name = "password_reset_token")
     private String passwordResetToken;
+
     @Column(name = "password_reset_expires_at")
     private LocalDateTime passwordResetExpiresAt;
 }

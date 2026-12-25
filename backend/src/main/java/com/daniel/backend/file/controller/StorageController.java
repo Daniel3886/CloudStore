@@ -3,6 +3,7 @@ package com.daniel.backend.file.controller;
 import com.daniel.backend.file.dto.S3ObjectDto;
 import com.daniel.backend.file.service.StorageService;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
@@ -11,8 +12,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/file")
@@ -38,15 +37,13 @@ public class StorageController {
                 downloadFileName = displayName.substring(displayName.lastIndexOf("/") + 1);
             }
 
-            return ResponseEntity
-                    .ok()
+            return ResponseEntity.ok()
                     .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + downloadFileName + "\"")
                     .header(HttpHeaders.CONTENT_TYPE, "application/octet-stream")
                     .body(new ByteArrayResource(data));
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(null);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
         }
     }
 
@@ -78,8 +75,7 @@ public class StorageController {
             return new ResponseEntity<>(service.restoreFile(fileName), HttpStatus.OK);
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Restore failed: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Restore failed: " + e.getMessage());
         }
     }
 
@@ -89,15 +85,14 @@ public class StorageController {
             return new ResponseEntity<>(service.restoreFile(s3Key), HttpStatus.OK);
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Restore failed: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Restore failed: " + e.getMessage());
         }
     }
 
     @GetMapping("/list")
     public ResponseEntity<List<S3ObjectDto>> listObjects(Authentication authentication) {
         try {
-            String email = authentication.getName(); 
+            String email = authentication.getName();
             List<S3ObjectDto> files = service.listObjects(email);
             return ResponseEntity.ok(files);
         } catch (Exception e) {
@@ -119,25 +114,18 @@ public class StorageController {
     }
 
     @PatchMapping("/rename")
-    public ResponseEntity<String> renameFile(
-            @RequestParam String s3Key,
-            @RequestParam String newDisplayName
-    ) {
+    public ResponseEntity<String> renameFile(@RequestParam String s3Key, @RequestParam String newDisplayName) {
         try {
             service.renameFile(s3Key, newDisplayName);
             return ResponseEntity.ok("Renamed successfully");
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body("Rename failed: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Rename failed: " + e.getMessage());
         }
     }
 
     @PatchMapping("/rename-folder")
-    public ResponseEntity<String> renameFolder(
-            @RequestParam String oldFolderPath,
-            @RequestParam String newFolderPath
-    ) {
+    public ResponseEntity<String> renameFolder(@RequestParam String oldFolderPath, @RequestParam String newFolderPath) {
         try {
             service.renameFolder(oldFolderPath, newFolderPath);
             return ResponseEntity.ok("Folder renamed successfully");

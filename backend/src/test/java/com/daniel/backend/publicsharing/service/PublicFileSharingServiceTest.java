@@ -1,5 +1,11 @@
 package com.daniel.backend.publicsharing.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.daniel.backend.audit.repository.AuditLogRepo;
 import com.daniel.backend.audit.service.AuditLogService;
 import com.daniel.backend.auth.entity.Users;
@@ -9,9 +15,6 @@ import com.daniel.backend.file.service.StorageService;
 import com.daniel.backend.publicsharing.entity.PublicFileAccessToken;
 import com.daniel.backend.publicsharing.repo.PublicFileAccessTokenRepo;
 import jakarta.servlet.http.HttpServletRequest;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.nio.file.AccessDeniedException;
@@ -21,12 +24,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class PublicFileSharingServiceTest {
 
@@ -89,8 +88,8 @@ class PublicFileSharingServiceTest {
 
         assertThrows(
                 AccessDeniedException.class,
-                () -> service.generatePublicLink(file.getId(), "intruder@example.com", request("https", "example.com", 443))
-        );
+                () -> service.generatePublicLink(
+                        file.getId(), "intruder@example.com", request("https", "example.com", 443)));
 
         assertTrue(tokens.isEmpty());
         assertTrue(auditActions.isEmpty());
@@ -99,7 +98,8 @@ class PublicFileSharingServiceTest {
     @Test
     void revokeTokenMarksActiveTokenInactiveForOwner() throws Exception {
         Users owner = user("owner@example.com");
-        PublicFileAccessToken token = token("abc", file(10L, owner, 1024L), LocalDateTime.now().plusHours(1), true);
+        PublicFileAccessToken token =
+                token("abc", file(10L, owner, 1024L), LocalDateTime.now().plusHours(1), true);
         tokens.add(token);
 
         service.revokeToken("abc", " OWNER@example.com ");
@@ -113,10 +113,7 @@ class PublicFileSharingServiceTest {
         Users owner = user("owner@example.com");
         tokens.add(token("abc", file(10L, owner, 1024L), LocalDateTime.now().plusHours(1), true));
 
-        assertThrows(
-                AccessDeniedException.class,
-                () -> service.revokeToken("abc", "intruder@example.com")
-        );
+        assertThrows(AccessDeniedException.class, () -> service.revokeToken("abc", "intruder@example.com"));
 
         assertTrue(tokens.get(0).isActive());
         assertTrue(auditActions.isEmpty());
@@ -125,7 +122,8 @@ class PublicFileSharingServiceTest {
     @Test
     void revokeTokenExpiresOldTokenBeforeThrowing() {
         Users owner = user("owner@example.com");
-        PublicFileAccessToken expired = token("abc", file(10L, owner, 1024L), LocalDateTime.now().minusMinutes(1), true);
+        PublicFileAccessToken expired =
+                token("abc", file(10L, owner, 1024L), LocalDateTime.now().minusMinutes(1), true);
         tokens.add(expired);
 
         RuntimeException ex = assertThrows(RuntimeException.class, () -> service.revokeToken("abc", owner.getEmail()));
@@ -144,14 +142,16 @@ class PublicFileSharingServiceTest {
 
     private PublicFileAccessTokenRepo tokenRepo() {
         return proxy(PublicFileAccessTokenRepo.class, (method, args) -> switch (method) {
-            case "findByTokenAndActiveTrue" -> tokens.stream()
-                    .filter(token -> token.isActive())
-                    .filter(token -> token.getToken().equals(args[0]))
-                    .findFirst();
-            case "findAllByFileOwnerEmailAndActiveTrue" -> tokens.stream()
-                    .filter(token -> token.isActive())
-                    .filter(token -> token.getFile().getOwner().getEmail().equals(args[0]))
-                    .toList();
+            case "findByTokenAndActiveTrue" ->
+                tokens.stream()
+                        .filter(token -> token.isActive())
+                        .filter(token -> token.getToken().equals(args[0]))
+                        .findFirst();
+            case "findAllByFileOwnerEmailAndActiveTrue" ->
+                tokens.stream()
+                        .filter(token -> token.isActive())
+                        .filter(token -> token.getFile().getOwner().getEmail().equals(args[0]))
+                        .toList();
             case "save" -> {
                 PublicFileAccessToken token = (PublicFileAccessToken) args[0];
                 if (!tokens.contains(token)) {
@@ -225,21 +225,17 @@ class PublicFileSharingServiceTest {
 
     @SuppressWarnings("unchecked")
     private <T> T proxy(Class<T> type, MethodCall call) {
-        return (T) Proxy.newProxyInstance(
-                type.getClassLoader(),
-                new Class<?>[]{type},
-                (proxy, method, args) -> {
-                    if (method.getDeclaringClass() == Object.class) {
-                        return switch (method.getName()) {
-                            case "toString" -> type.getSimpleName() + "Proxy";
-                            case "hashCode" -> System.identityHashCode(proxy);
-                            case "equals" -> proxy == args[0];
-                            default -> unsupported(method.getName());
-                        };
-                    }
-                    return call.invoke(method.getName(), args == null ? new Object[0] : args);
-                }
-        );
+        return (T) Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] {type}, (proxy, method, args) -> {
+            if (method.getDeclaringClass() == Object.class) {
+                return switch (method.getName()) {
+                    case "toString" -> type.getSimpleName() + "Proxy";
+                    case "hashCode" -> System.identityHashCode(proxy);
+                    case "equals" -> proxy == args[0];
+                    default -> unsupported(method.getName());
+                };
+            }
+            return call.invoke(method.getName(), args == null ? new Object[0] : args);
+        });
     }
 
     @FunctionalInterface

@@ -1,11 +1,10 @@
 package com.daniel.backend.file.service;
 
 import com.daniel.backend.file.repo.FileRepo;
+import java.time.LocalDateTime;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
 
 @Service
 public class AutoCleanupService {
@@ -22,7 +21,8 @@ public class AutoCleanupService {
     public void cleanTrashedFiles() {
         LocalDateTime cutoff = LocalDateTime.now().minusDays(TRASH_RETENTION_DAYS);
         var filesToDelete = fileRepo.findAll().stream()
-                .filter(file -> file.getDeletedAt() != null && file.getDeletedAt().isBefore(cutoff))
+                .filter(file ->
+                        file.getDeletedAt() != null && file.getDeletedAt().isBefore(cutoff))
                 .toList();
 
         for (var file : filesToDelete) {

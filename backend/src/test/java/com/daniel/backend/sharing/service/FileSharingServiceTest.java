@@ -1,5 +1,13 @@
 package com.daniel.backend.sharing.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.daniel.backend.audit.repository.AuditLogRepo;
 import com.daniel.backend.audit.service.AuditLogService;
 import com.daniel.backend.auth.entity.Users;
@@ -11,9 +19,6 @@ import com.daniel.backend.sharing.dto.ShareStatus;
 import com.daniel.backend.sharing.dto.SharedFileDto;
 import com.daniel.backend.sharing.entity.FilePermission;
 import com.daniel.backend.sharing.repository.FilePermissionRepo;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.lang.reflect.Field;
 import java.lang.reflect.Proxy;
 import java.nio.file.AccessDeniedException;
@@ -23,14 +28,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class FileSharingServiceTest {
 
@@ -83,10 +82,8 @@ class FileSharingServiceTest {
 
         ShareFileRequestDto request = shareRequest(file.getId(), owner.getEmail(), "Self share");
 
-        IllegalArgumentException ex = assertThrows(
-                IllegalArgumentException.class,
-                () -> service.shareFile(request, owner.getEmail())
-        );
+        IllegalArgumentException ex =
+                assertThrows(IllegalArgumentException.class, () -> service.shareFile(request, owner.getEmail()));
 
         assertEquals("You cannot share a file with yourself.", ex.getMessage());
         assertTrue(permissions.isEmpty());
@@ -104,10 +101,8 @@ class FileSharingServiceTest {
 
         ShareFileRequestDto request = shareRequest(file.getId(), recipient.getEmail(), "Again");
 
-        IllegalArgumentException ex = assertThrows(
-                IllegalArgumentException.class,
-                () -> service.shareFile(request, owner.getEmail())
-        );
+        IllegalArgumentException ex =
+                assertThrows(IllegalArgumentException.class, () -> service.shareFile(request, owner.getEmail()));
 
         assertEquals("A share request is already pending for this user.", ex.getMessage());
         assertEquals(1, permissions.size());
@@ -153,7 +148,8 @@ class FileSharingServiceTest {
         List<SharedFileDto> result = service.getFilesSharedWithUser(recipient.getEmail());
 
         assertEquals(2, result.size());
-        assertEquals(List.of(ShareStatus.PENDING, ShareStatus.ACCEPTED),
+        assertEquals(
+                List.of(ShareStatus.PENDING, ShareStatus.ACCEPTED),
                 result.stream().map(SharedFileDto::getShareStatus).toList());
         assertFalse(result.stream().anyMatch(dto -> "declined.pdf".equals(dto.getDisplayName())));
     }
@@ -167,9 +163,7 @@ class FileSharingServiceTest {
         permissions.add(permission);
 
         IllegalArgumentException ex = assertThrows(
-                IllegalArgumentException.class,
-                () -> service.acceptShare(permission.getId(), stranger.getEmail())
-        );
+                IllegalArgumentException.class, () -> service.acceptShare(permission.getId(), stranger.getEmail()));
 
         assertEquals("You are not authorized to accept this share", ex.getMessage());
         assertEquals(ShareStatus.PENDING, permission.getStatus());
@@ -215,8 +209,7 @@ class FileSharingServiceTest {
 
         assertThrows(
                 AccessDeniedException.class,
-                () -> service.updateMessage(file.getId(), recipient.getId(), recipient.getEmail(), "New")
-        );
+                () -> service.updateMessage(file.getId(), recipient.getId(), recipient.getEmail(), "New"));
 
         assertEquals("Old", permissions.get(0).getMessage());
         assertTrue(auditActions.isEmpty());
@@ -260,23 +253,30 @@ class FileSharingServiceTest {
 
     private FilePermissionRepo filePermissionRepo() {
         return proxy(FilePermissionRepo.class, (method, args) -> switch (method) {
-            case "findById" -> permissions.stream()
-                    .filter(permission -> permission.getId().equals((Long) args[0]))
-                    .findFirst();
-            case "findBySharedWithEmail" -> permissions.stream()
-                    .filter(permission -> permission.getSharedWith().getEmail().equals(args[0]))
-                    .toList();
-            case "findByFileId" -> permissions.stream()
-                    .filter(permission -> permission.getFile().getId().equals((Long) args[0]))
-                    .toList();
-            case "findAllByFileIdAndSharedWithEmail" -> permissions.stream()
-                    .filter(permission -> permission.getFile().getId().equals((Long) args[0]))
-                    .filter(permission -> permission.getSharedWith().getEmail().equals(args[1]))
-                    .toList();
-            case "findByFileAndSharedWith" -> permissions.stream()
-                    .filter(permission -> permission.getFile() == args[0])
-                    .filter(permission -> permission.getSharedWith() == args[1])
-                    .findFirst();
+            case "findById" ->
+                permissions.stream()
+                        .filter(permission -> permission.getId().equals((Long) args[0]))
+                        .findFirst();
+            case "findBySharedWithEmail" ->
+                permissions.stream()
+                        .filter(permission ->
+                                permission.getSharedWith().getEmail().equals(args[0]))
+                        .toList();
+            case "findByFileId" ->
+                permissions.stream()
+                        .filter(permission -> permission.getFile().getId().equals((Long) args[0]))
+                        .toList();
+            case "findAllByFileIdAndSharedWithEmail" ->
+                permissions.stream()
+                        .filter(permission -> permission.getFile().getId().equals((Long) args[0]))
+                        .filter(permission ->
+                                permission.getSharedWith().getEmail().equals(args[1]))
+                        .toList();
+            case "findByFileAndSharedWith" ->
+                permissions.stream()
+                        .filter(permission -> permission.getFile() == args[0])
+                        .filter(permission -> permission.getSharedWith() == args[1])
+                        .findFirst();
             case "save" -> {
                 FilePermission permission = (FilePermission) args[0];
                 if (!permissions.contains(permission)) {
@@ -365,21 +365,17 @@ class FileSharingServiceTest {
 
     @SuppressWarnings("unchecked")
     private <T> T proxy(Class<T> type, MethodCall call) {
-        return (T) Proxy.newProxyInstance(
-                type.getClassLoader(),
-                new Class<?>[]{type},
-                (proxy, method, args) -> {
-                    if (method.getDeclaringClass() == Object.class) {
-                        return switch (method.getName()) {
-                            case "toString" -> type.getSimpleName() + "Proxy";
-                            case "hashCode" -> System.identityHashCode(proxy);
-                            case "equals" -> proxy == args[0];
-                            default -> unsupported(method.getName());
-                        };
-                    }
-                    return call.invoke(method.getName(), args == null ? new Object[0] : args);
-                }
-        );
+        return (T) Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] {type}, (proxy, method, args) -> {
+            if (method.getDeclaringClass() == Object.class) {
+                return switch (method.getName()) {
+                    case "toString" -> type.getSimpleName() + "Proxy";
+                    case "hashCode" -> System.identityHashCode(proxy);
+                    case "equals" -> proxy == args[0];
+                    default -> unsupported(method.getName());
+                };
+            }
+            return call.invoke(method.getName(), args == null ? new Object[0] : args);
+        });
     }
 
     @FunctionalInterface

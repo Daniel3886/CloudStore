@@ -7,18 +7,17 @@ import com.daniel.backend.file.service.StorageService;
 import com.daniel.backend.publicsharing.entity.PublicFileAccessToken;
 import com.daniel.backend.publicsharing.repo.PublicFileAccessTokenRepo;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-import org.springframework.http.MediaType;
-import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
-
 import java.nio.file.AccessDeniedException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
 
 @Service
 public class PublicFileSharingService {
@@ -44,9 +43,9 @@ public class PublicFileSharingService {
     @Value("${file.preview.max-size}")
     private long maxPreviewSize;
 
-    public Map<String, String> generatePublicLink(Long fileId, String ownerEmail, HttpServletRequest request) throws AccessDeniedException {
-        Files file = fileRepo.findById(fileId)
-                .orElseThrow(() -> new RuntimeException("File not found"));
+    public Map<String, String> generatePublicLink(Long fileId, String ownerEmail, HttpServletRequest request)
+            throws AccessDeniedException {
+        Files file = fileRepo.findById(fileId).orElseThrow(() -> new RuntimeException("File not found"));
 
         if (!file.getOwner().getEmail().equalsIgnoreCase(ownerEmail.trim())) {
             throw new AccessDeniedException("Only the owner can generate public link");
@@ -62,40 +61,33 @@ public class PublicFileSharingService {
                 .active(true)
                 .build();
 
-        auditLogService.log(
-                "PUBLIC_LINK_GENERATION",
-                ownerEmail,
-                file,
-                "Generated a public link " + ownerEmail
-        );
+        auditLogService.log("PUBLIC_LINK_GENERATION", ownerEmail, file, "Generated a public link " + ownerEmail);
 
         publicTokenRepo.save(accessToken);
 
-        String baseUrl = String.format("%s://%s%s/share/public/access/%s",
+        String baseUrl = String.format(
+                "%s://%s%s/share/public/access/%s",
                 request.getScheme(),
                 request.getServerName(),
                 request.getServerPort() == 80 || request.getServerPort() == 443 ? "" : ":" + request.getServerPort(),
-                token
-        );
+                token);
 
         boolean allowPreview = file.getSize() <= maxPreviewSize;
 
         if (allowPreview) {
-            return Map.of(
-                    "previewLink", baseUrl + "?preview=true",
-                    "downloadLink", baseUrl
-            );
+            return Map.of("previewLink", baseUrl + "?preview=true", "downloadLink", baseUrl);
         } else {
             return Map.of(
-                    "downloadLink", baseUrl,
-                    "message", "Preview disabled for files larger than " + (maxPreviewSize / (1024 * 1024)) + "MB"
-            );
+                    "downloadLink",
+                    baseUrl,
+                    "message",
+                    "Preview disabled for files larger than " + (maxPreviewSize / (1024 * 1024)) + "MB");
         }
     }
 
-
     public PublicFileResponse getPublicFileWithMetadata(String token) {
-        PublicFileAccessToken accessToken = publicTokenRepo.findByTokenAndActiveTrue(token)
+        PublicFileAccessToken accessToken = publicTokenRepo
+                .findByTokenAndActiveTrue(token)
                 .orElseThrow(() -> new RuntimeException("Invalid or inactive public link."));
 
         if (accessToken.getExpiresAt().isBefore(LocalDateTime.now())) {
@@ -108,16 +100,10 @@ public class PublicFileSharingService {
         byte[] fileContent = storageService.downloadFile(file.getS3Key());
         MediaType mediaType = getFileMediaType(file.getS3Key());
 
-        auditLogService.log(
-                "PUBLIC_FILE_ACCESS",
-                "anonymous",
-                file,
-                "File accessed via public link"
-        );
+        auditLogService.log("PUBLIC_FILE_ACCESS", "anonymous", file, "File accessed via public link");
 
         return new PublicFileResponse(fileContent, file.getDisplayName(), mediaType);
     }
-
 
     public List<PublicFileAccessToken> getActiveLinksByOwner(String ownerEmail) {
         return publicTokenRepo.findAllByFileOwnerEmailAndActiveTrue(ownerEmail);
@@ -130,19 +116,15 @@ public class PublicFileSharingService {
             throw new AccessDeniedException("Only the owner can revoke this link.");
         }
 
-        auditLogService.log(
-                "PUBLIC_LINK_REVOCATION",
-                requesterEmail,
-                accessToken.getFile(),
-                "Revoked a public link"
-        );
+        auditLogService.log("PUBLIC_LINK_REVOCATION", requesterEmail, accessToken.getFile(), "Revoked a public link");
 
         accessToken.setActive(false);
         publicTokenRepo.save(accessToken);
     }
 
     private PublicFileAccessToken validateAndGetToken(String token) {
-        PublicFileAccessToken access = publicTokenRepo.findByTokenAndActiveTrue(token)
+        PublicFileAccessToken access = publicTokenRepo
+                .findByTokenAndActiveTrue(token)
                 .orElseThrow(() -> new RuntimeException("Invalid or inactive public link."));
 
         if (access.getExpiresAt().isBefore(LocalDateTime.now())) {

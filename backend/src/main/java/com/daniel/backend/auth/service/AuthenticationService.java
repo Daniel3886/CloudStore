@@ -4,13 +4,12 @@ import com.daniel.backend.audit.service.AuditLogService;
 import com.daniel.backend.auth.dto.*;
 import com.daniel.backend.auth.entity.Users;
 import com.daniel.backend.auth.repository.UserRepo;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 
 @Service
 public class AuthenticationService {
@@ -65,8 +64,7 @@ public class AuthenticationService {
     }
 
     public String resendVerificationCode(String email) {
-        Users user = repo.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User with this email not found."));
+        Users user = repo.findByEmail(email).orElseThrow(() -> new RuntimeException("User with this email not found."));
 
         if (user.isVerified()) {
             throw new RuntimeException("User is already verified.");
@@ -97,8 +95,8 @@ public class AuthenticationService {
                 .orElseThrow(() -> new RuntimeException("User with this email not found."));
 
         if (user.isVerified()) throw new RuntimeException("User is already verified.");
-        if (user.getVerificationCodeExpiresAt() == null ||
-                LocalDateTime.now().isAfter(user.getVerificationCodeExpiresAt())) {
+        if (user.getVerificationCodeExpiresAt() == null
+                || LocalDateTime.now().isAfter(user.getVerificationCodeExpiresAt())) {
             throw new RuntimeException("Verification code has expired.");
         }
         if (!request.getVerificationCode().equals(user.getVerificationCode())) {
@@ -116,8 +114,7 @@ public class AuthenticationService {
     public TokenResponse login(LoginRequest request) {
         validateLoginRequest(request);
 
-        Users user = repo.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("Email not found."));
+        Users user = repo.findByEmail(request.getEmail()).orElseThrow(() -> new RuntimeException("Email not found."));
 
         if (!user.isVerified()) throw new RuntimeException("Please verify your account before logging in.");
 
@@ -130,7 +127,6 @@ public class AuthenticationService {
 
         return new TokenResponse(accessToken, refreshToken);
     }
-
 
     public String requestPasswordReset(ForgotPasswordRequest request) {
         if (request.getEmail() == null) {
@@ -163,14 +159,13 @@ public class AuthenticationService {
         String encodedPassword = passwordEncoder.encode(request.getPassword());
 
         user.setPassword(encodedPassword);
-        user.setPasswordResetToken(null); 
-        user.setPasswordResetExpiresAt(null); 
+        user.setPasswordResetToken(null);
+        user.setPasswordResetExpiresAt(null);
 
         repo.save(user);
 
         return "Password reset successfully.";
     }
-
 
     public String verifyPasswordResetCode(VerifyRequest request) {
         validateVerifyRequest(request);
@@ -178,8 +173,8 @@ public class AuthenticationService {
         Users user = repo.findByEmail(request.getEmail())
                 .orElseThrow(() -> new RuntimeException("User with this email not found."));
 
-        if (user.getVerificationCodeExpiresAt() == null ||
-                LocalDateTime.now().isAfter(user.getVerificationCodeExpiresAt())) {
+        if (user.getVerificationCodeExpiresAt() == null
+                || LocalDateTime.now().isAfter(user.getVerificationCodeExpiresAt())) {
             throw new RuntimeException("Verification code has expired.");
         }
 
@@ -187,7 +182,7 @@ public class AuthenticationService {
             throw new RuntimeException("Invalid verification code.");
         }
 
-        String resetToken = generateVerificationCode(); 
+        String resetToken = generateVerificationCode();
 
         user.setPasswordResetToken(resetToken);
         user.setPasswordResetExpiresAt(LocalDateTime.now().plusMinutes(10));
@@ -204,7 +199,8 @@ public class AuthenticationService {
         if (lastSent != null) {
             LocalDateTime nextAllowed = lastSent.plusSeconds(50);
             if (LocalDateTime.now().isBefore(nextAllowed)) {
-                long secondsLeft = Duration.between(LocalDateTime.now(), nextAllowed).getSeconds();
+                long secondsLeft =
+                        Duration.between(LocalDateTime.now(), nextAllowed).getSeconds();
                 throw new RuntimeException("Please wait " + secondsLeft + " seconds before requesting a new code.");
             }
         }
@@ -222,7 +218,8 @@ public class AuthenticationService {
         }
     }
 
-    private void populateUserForRegistration(Users user, String username, String email, String encodedPassword, String code) {
+    private void populateUserForRegistration(
+            Users user, String username, String email, String encodedPassword, String code) {
         user.setUsername(username);
         user.setEmail(email);
         user.setPassword(encodedPassword);
@@ -244,8 +241,7 @@ public class AuthenticationService {
             throw new RuntimeException("Invalid refresh token.");
         }
 
-        Users user = repo.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found."));
+        Users user = repo.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found."));
 
         if (!jwtService.isTokenValid(refreshToken, user)) {
             throw new RuntimeException("Refresh token is invalid or expired.");
@@ -267,8 +263,7 @@ public class AuthenticationService {
             throw new RuntimeException("Email and password are required.");
         }
 
-        Users user = repo.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("User not found."));
+        Users user = repo.findByEmail(request.getEmail()).orElseThrow(() -> new RuntimeException("User not found."));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new RuntimeException("Invalid password.");
@@ -279,14 +274,12 @@ public class AuthenticationService {
         return "Account deleted successfully.";
     }
 
-
     public void changePassword(ChangePasswordRequest request) {
         if (request.getEmail() == null || request.getCurrentPassword() == null || request.getNewPassword() == null) {
             throw new RuntimeException("Email, current password, and new password are required.");
         }
 
-        Users user = repo.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("User not found."));
+        Users user = repo.findByEmail(request.getEmail()).orElseThrow(() -> new RuntimeException("User not found."));
 
         if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
             throw new RuntimeException("Current password is incorrect.");
@@ -300,8 +293,5 @@ public class AuthenticationService {
         repo.save(user);
 
         auditLogService.log("PASSWORD_CHANGE", user.getEmail(), null, "User changed password");
-
     }
-
-
 }

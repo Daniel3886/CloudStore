@@ -1,15 +1,14 @@
 package com.daniel.backend.auth.service;
 
-import com.daniel.backend.auth.model.UserModel;
 import com.daniel.backend.auth.entity.Users;
+import com.daniel.backend.auth.model.UserModel;
 import com.daniel.backend.auth.repository.UserRepo;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {

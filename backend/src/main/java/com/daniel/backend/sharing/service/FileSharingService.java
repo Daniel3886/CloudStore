@@ -11,14 +11,13 @@ import com.daniel.backend.sharing.dto.SharedFileDto;
 import com.daniel.backend.sharing.entity.FilePermission;
 import com.daniel.backend.sharing.repository.FilePermissionRepo;
 import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.stereotype.Service;
-
 import java.nio.file.AccessDeniedException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
 
 @Service
 public class FileSharingService {
@@ -35,13 +34,11 @@ public class FileSharingService {
     @Autowired
     private AuditLogService auditLogService;
 
-
     public void shareFile(ShareFileRequestDto dto, String senderEmail) throws AccessDeniedException {
-        Files file = fileRepo.findById(dto.getFileId())
-                .orElseThrow(() -> new AccessDeniedException("File not found"));
+        Files file = fileRepo.findById(dto.getFileId()).orElseThrow(() -> new AccessDeniedException("File not found"));
 
-        Users sender = userRepo.findByEmail(senderEmail)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        Users sender =
+                userRepo.findByEmail(senderEmail).orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
         Users recipient = userRepo.findByEmail(dto.getTargetUserEmail())
                 .orElseThrow(() -> new UsernameNotFoundException("Recipient not found"));
@@ -50,10 +47,9 @@ public class FileSharingService {
             throw new IllegalArgumentException("You cannot share a file with yourself.");
         }
 
-        Optional<FilePermission> existingPermissionOpt = filePermissionRepo
-                .findAllByFileIdAndSharedWithEmail(dto.getFileId(), dto.getTargetUserEmail())
-                .stream()
-                .findFirst();
+        Optional<FilePermission> existingPermissionOpt =
+                filePermissionRepo.findAllByFileIdAndSharedWithEmail(dto.getFileId(), dto.getTargetUserEmail()).stream()
+                        .findFirst();
 
         if (existingPermissionOpt.isPresent()) {
             FilePermission existing = existingPermissionOpt.get();
@@ -74,8 +70,7 @@ public class FileSharingService {
                         "RESHARE_FILE",
                         sender.getEmail(),
                         file,
-                        "Re-shared file with " + recipient.getEmail() + " (PENDING)"
-                );
+                        "Re-shared file with " + recipient.getEmail() + " (PENDING)");
 
                 return;
             }
@@ -93,11 +88,7 @@ public class FileSharingService {
         filePermissionRepo.save(permission);
 
         auditLogService.log(
-                "SHARE_FILE",
-                sender.getEmail(),
-                file,
-                "Shared file with " + recipient.getEmail() + " (PENDING)"
-        );
+                "SHARE_FILE", sender.getEmail(), file, "Shared file with " + recipient.getEmail() + " (PENDING)");
     }
 
     public List<SharedFileDto> getSharesSentByUser(String senderEmail) {
@@ -109,25 +100,27 @@ public class FileSharingService {
                 .flatMap(file -> filePermissionRepo.findByFileId(file.getId()).stream())
                 .toList();
 
-        return permissions.stream().map(permission -> {
-            Files file = permission.getFile();
-            return SharedFileDto.builder()
-                    .permissionId(permission.getId())
-                    .fileId(file.getId())
-                    .displayName(file.getDisplayName())
-                    .sharedBy(file.getOwner().getEmail())
-                    .s3Key(file.getS3Key())
-                    .message(permission.getMessage())
-                    .sharedAt(permission.getSharedAt())
-                    .shareStatus(permission.getStatus())
-                    .shareStatusChangedAt(permission.getStatusChangedAt())
-                    .build();
-        }).toList();
+        return permissions.stream()
+                .map(permission -> {
+                    Files file = permission.getFile();
+                    return SharedFileDto.builder()
+                            .permissionId(permission.getId())
+                            .fileId(file.getId())
+                            .displayName(file.getDisplayName())
+                            .sharedBy(file.getOwner().getEmail())
+                            .s3Key(file.getS3Key())
+                            .message(permission.getMessage())
+                            .sharedAt(permission.getSharedAt())
+                            .shareStatus(permission.getStatus())
+                            .shareStatusChangedAt(permission.getStatusChangedAt())
+                            .build();
+                })
+                .toList();
     }
 
-
     public void acceptShare(Long permissionId, String currentUserEmail) {
-        FilePermission permission = filePermissionRepo.findById(permissionId)
+        FilePermission permission = filePermissionRepo
+                .findById(permissionId)
                 .orElseThrow(() -> new EntityNotFoundException("Permission not found"));
 
         if (!permission.getSharedWith().getEmail().equals(currentUserEmail)) {
@@ -142,19 +135,18 @@ public class FileSharingService {
                 "ACCEPT_SHARE",
                 currentUserEmail,
                 permission.getFile(),
-                "Accepted shared file from " + permission.getFile().getOwner().getEmail()
-        );
+                "Accepted shared file from " + permission.getFile().getOwner().getEmail());
 
         auditLogService.log(
                 "SHARE_ACCEPTED",
                 permission.getFile().getOwner().getEmail(),
                 permission.getFile(),
-                "Recipient " + currentUserEmail + " accepted the shared file"
-        );
+                "Recipient " + currentUserEmail + " accepted the shared file");
     }
 
     public void declineShare(Long permissionId, String currentUserEmail) {
-        FilePermission permission = filePermissionRepo.findById(permissionId)
+        FilePermission permission = filePermissionRepo
+                .findById(permissionId)
                 .orElseThrow(() -> new EntityNotFoundException("Permission not found"));
 
         if (!permission.getSharedWith().getEmail().equals(currentUserEmail)) {
@@ -169,17 +161,14 @@ public class FileSharingService {
                 "DECLINE_SHARE",
                 currentUserEmail,
                 permission.getFile(),
-                "Declined shared file from " + permission.getFile().getOwner().getEmail()
-        );
+                "Declined shared file from " + permission.getFile().getOwner().getEmail());
 
         auditLogService.log(
                 "SHARE_DECLINED",
                 permission.getFile().getOwner().getEmail(),
                 permission.getFile(),
-                "Recipient " + currentUserEmail + " declined the shared file"
-        );
+                "Recipient " + currentUserEmail + " declined the shared file");
     }
-
 
     public List<SharedFileDto> getFilesSharedWithUser(String currentUserEmail) {
         List<FilePermission> permissions = filePermissionRepo.findBySharedWithEmail(currentUserEmail);
@@ -199,86 +188,68 @@ public class FileSharingService {
                             .shareStatusChangedAt(p.getStatusChangedAt())
                             .sharedAt(p.getSharedAt())
                             .build();
-                }).toList();
+                })
+                .toList();
     }
 
     public List<String> getUsersFileIsSharedWith(Long fileId, String ownerEmail) throws AccessDeniedException {
-        Files file = fileRepo.findById(fileId)
-                .orElseThrow(() -> new RuntimeException("File not found"));
+        Files file = fileRepo.findById(fileId).orElseThrow(() -> new RuntimeException("File not found"));
 
         if (!ownerEmail.equalsIgnoreCase(file.getOwner().getEmail())) {
             throw new AccessDeniedException("You do not own this file");
         }
 
-
-        return filePermissionRepo.findByFileId(fileId)
-                .stream()
+        return filePermissionRepo.findByFileId(fileId).stream()
                 .map(fp -> fp.getSharedWith().getEmail())
                 .toList();
     }
 
     public void revokeAccess(Long fileId, String targetEmail, String ownerEmail) throws AccessDeniedException {
-        Files file = fileRepo.findById(fileId)
-                .orElseThrow(() -> new RuntimeException("File not found"));
+        Files file = fileRepo.findById(fileId).orElseThrow(() -> new RuntimeException("File not found"));
 
-        if (file.getOwner() == null || file.getOwner().getEmail() == null ||
-                !file.getOwner().getEmail().equalsIgnoreCase(ownerEmail.trim())) {
+        if (file.getOwner() == null
+                || file.getOwner().getEmail() == null
+                || !file.getOwner().getEmail().equalsIgnoreCase(ownerEmail.trim())) {
             throw new AccessDeniedException("Only the owner can revoke access");
         }
 
-        List<FilePermission> permissions = filePermissionRepo
-                .findAllByFileIdAndSharedWithEmail(fileId, targetEmail);
+        List<FilePermission> permissions = filePermissionRepo.findAllByFileIdAndSharedWithEmail(fileId, targetEmail);
 
         if (permissions.isEmpty()) {
             throw new RuntimeException("User does not have access to this file");
         }
 
-        auditLogService.log(
-                "REVOKE_ACCESS",
-                ownerEmail,
-                file,
-                "Revoked access from " + targetEmail
-        );
-
+        auditLogService.log("REVOKE_ACCESS", ownerEmail, file, "Revoked access from " + targetEmail);
 
         filePermissionRepo.deleteAll(permissions);
     }
 
-
-    public void updateMessage(Long fileId, Long targetUserId, String currentUserEmail, String newMessage) throws AccessDeniedException {
-        Files file = fileRepo.findById(fileId)
-                .orElseThrow(() -> new EntityNotFoundException("File not found"));
+    public void updateMessage(Long fileId, Long targetUserId, String currentUserEmail, String newMessage)
+            throws AccessDeniedException {
+        Files file = fileRepo.findById(fileId).orElseThrow(() -> new EntityNotFoundException("File not found"));
 
         if (!file.getOwner().getEmail().equals(currentUserEmail)) {
             throw new AccessDeniedException("Only the file owner can edit the message");
         }
 
-        Users receiver = userRepo.findById(targetUserId)
-                .orElseThrow(() -> new EntityNotFoundException("Target user not found"));
+        Users receiver =
+                userRepo.findById(targetUserId).orElseThrow(() -> new EntityNotFoundException("Target user not found"));
 
         FilePermission permission = filePermissionRepo
                 .findByFileAndSharedWith(file, receiver)
                 .orElseThrow(() -> new EntityNotFoundException("Sharing relationship not found"));
 
-        auditLogService.log(
-                "UPDATE_MESSAGE",
-                currentUserEmail,
-                file,
-                "Updated message for user ID " + targetUserId
-        );
-
+        auditLogService.log("UPDATE_MESSAGE", currentUserEmail, file, "Updated message for user ID " + targetUserId);
 
         permission.setMessage(newMessage);
         filePermissionRepo.save(permission);
     }
 
-
     public void removeMessage(Long fileId, String targetEmail, String currentUserEmail) throws AccessDeniedException {
-        Users targetUser = userRepo.findByEmail(targetEmail)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Users targetUser =
+                userRepo.findByEmail(targetEmail).orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        Files file = fileRepo.findById(fileId)
-                .orElseThrow(() -> new IllegalArgumentException("File not found"));
+        Files file = fileRepo.findById(fileId).orElseThrow(() -> new IllegalArgumentException("File not found"));
 
         FilePermission permission = filePermissionRepo
                 .findByFileAndSharedWith(file, targetUser)
@@ -291,13 +262,7 @@ public class FileSharingService {
             throw new AccessDeniedException("You are not authorized to remove this message.");
         }
 
-        auditLogService.log(
-                "REMOVE_MESSAGE",
-                currentUserEmail,
-                file,
-                "Removed message for " + targetEmail
-        );
-
+        auditLogService.log("REMOVE_MESSAGE", currentUserEmail, file, "Removed message for " + targetEmail);
 
         permission.setMessage(null);
         filePermissionRepo.save(permission);

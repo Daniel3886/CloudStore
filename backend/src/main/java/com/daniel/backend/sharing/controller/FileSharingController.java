@@ -5,11 +5,10 @@ import com.daniel.backend.sharing.dto.ShareFileRequestDto;
 import com.daniel.backend.sharing.dto.SharedFileDto;
 import com.daniel.backend.sharing.service.FileSharingService;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/share")
@@ -64,9 +63,7 @@ public class FileSharingController {
 
     @DeleteMapping("/{fileId}/user/{email}")
     public ResponseEntity<?> revokeFileAccess(
-            @PathVariable Long fileId,
-            @PathVariable String email,
-            HttpServletRequest request) {
+            @PathVariable Long fileId, @PathVariable String email, HttpServletRequest request) {
         try {
             String currentUserEmail = request.getUserPrincipal().getName();
             fileSharingService.revokeAccess(fileId, email, currentUserEmail);
@@ -81,8 +78,7 @@ public class FileSharingController {
             @PathVariable Long fileId,
             @PathVariable Long targetUserId,
             @RequestBody MessageUpdateRequestDto request,
-            HttpServletRequest httpRequest
-    ) {
+            HttpServletRequest httpRequest) {
         try {
             String currentUserEmail = httpRequest.getUserPrincipal().getName();
             fileSharingService.updateMessage(fileId, targetUserId, currentUserEmail, request.getMessage());
@@ -94,9 +90,7 @@ public class FileSharingController {
 
     @DeleteMapping("/{fileId}/user/{email}/message")
     public ResponseEntity<?> removePunchcardMessage(
-            @PathVariable Long fileId,
-            @PathVariable String email,
-            HttpServletRequest request) {
+            @PathVariable Long fileId, @PathVariable String email, HttpServletRequest request) {
         try {
             String currentUserEmail = request.getUserPrincipal().getName();
             fileSharingService.removeMessage(fileId, email, currentUserEmail);
@@ -105,6 +99,7 @@ public class FileSharingController {
             return ResponseEntity.badRequest().body("Failed to remove message: " + e.getMessage());
         }
     }
+
     @PostMapping("/accept/{permissionId}")
     public ResponseEntity<?> acceptSharedFile(@PathVariable Long permissionId, HttpServletRequest request) {
         try {

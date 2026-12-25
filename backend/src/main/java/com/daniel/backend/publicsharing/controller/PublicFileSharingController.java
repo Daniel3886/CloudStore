@@ -3,12 +3,11 @@ package com.daniel.backend.publicsharing.controller;
 import com.daniel.backend.publicsharing.service.PublicFileSharingService;
 import com.daniel.backend.publicsharing.service.PublicFileSharingService.PublicFileResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import java.nio.file.AccessDeniedException;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
-
-import java.nio.file.AccessDeniedException;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/share/public")
@@ -17,11 +16,9 @@ public class PublicFileSharingController {
 
     private final PublicFileSharingService publicSharingService;
 
-
     @PostMapping("/{fileId}")
-    public ResponseEntity<?> generatePublicLink(
-            @PathVariable Long fileId,
-            HttpServletRequest request) throws AccessDeniedException {
+    public ResponseEntity<?> generatePublicLink(@PathVariable Long fileId, HttpServletRequest request)
+            throws AccessDeniedException {
 
         String currentUserEmail = request.getUserPrincipal().getName();
 
@@ -30,11 +27,9 @@ public class PublicFileSharingController {
         return ResponseEntity.ok(links);
     }
 
-
     @GetMapping("/access/{token}")
     public ResponseEntity<byte[]> downloadPublicFile(
-            @PathVariable String token,
-            @RequestParam(name = "preview", required = false) Boolean preview) {
+            @PathVariable String token, @RequestParam(name = "preview", required = false) Boolean preview) {
         try {
             PublicFileResponse response = publicSharingService.getPublicFileWithMetadata(token);
 
@@ -58,21 +53,17 @@ public class PublicFileSharingController {
         }
     }
 
-
     @DeleteMapping("/access/{token}")
-    public ResponseEntity<?> revokePublicLink(
-            @PathVariable String token,
-            HttpServletRequest request) throws AccessDeniedException {
+    public ResponseEntity<?> revokePublicLink(@PathVariable String token, HttpServletRequest request)
+            throws AccessDeniedException {
         String ownerEmail = request.getUserPrincipal().getName();
         publicSharingService.revokeToken(token, ownerEmail);
         return ResponseEntity.ok("Public access link revoked.");
     }
-
 
     @GetMapping("/list")
     public ResponseEntity<?> getAllActiveLinks(HttpServletRequest request) {
         String ownerEmail = request.getUserPrincipal().getName();
         return ResponseEntity.ok(publicSharingService.getActiveLinksByOwner(ownerEmail));
     }
-
 }

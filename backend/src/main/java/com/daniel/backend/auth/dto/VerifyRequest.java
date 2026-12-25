@@ -1,6 +1,5 @@
 package com.daniel.backend.auth.dto;
 
-
 import lombok.Data;
 
 @Data

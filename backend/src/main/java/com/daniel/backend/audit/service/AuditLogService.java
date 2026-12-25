@@ -4,11 +4,10 @@ import com.daniel.backend.audit.dto.AuditLogDto;
 import com.daniel.backend.audit.entity.AuditLog;
 import com.daniel.backend.audit.repository.AuditLogRepo;
 import com.daniel.backend.file.entity.Files;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.time.LocalDateTime;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
@@ -38,29 +37,25 @@ public class AuditLogService {
     }
 
     public List<AuditLogDto> getAllLogsForUser(String email) {
-        return repo.findByPerformedByOrderByTimestampDesc(email)
-                .stream()
+        return repo.findByPerformedByOrderByTimestampDesc(email).stream()
                 .map(log -> new AuditLogDto(
                         log.getAction(),
                         log.getPerformedBy(),
                         log.getDescription(),
                         log.getTimestamp(),
-                        log.getFileName()
-                ))
+                        log.getFileName()))
                 .toList();
     }
 
     public List<AuditLogDto> getLogsForPeriod(String email, int days) {
         LocalDateTime from = LocalDateTime.now().minusDays(days);
-        return repo.findRecentActions(email, from)
-                .stream()
+        return repo.findRecentActions(email, from).stream()
                 .map(log -> new AuditLogDto(
                         log.getAction(),
                         log.getPerformedBy(),
                         log.getDescription(),
                         log.getTimestamp(),
-                        log.getFileName()
-                ))
+                        log.getFileName()))
                 .toList();
     }
 }

@@ -4,9 +4,8 @@ import org.junit.jupiter.api.Test;
 
 class BackendApplicationTests {
 
-	@Test
-	void applicationClassCanBeCreated() {
-		new BackendApplication();
-	}
-
+    @Test
+    void applicationClassCanBeCreated() {
+        new BackendApplication();
+    }
 }

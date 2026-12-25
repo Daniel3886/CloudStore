@@ -1,11 +1,9 @@
 package com.daniel.backend.auth.repository;
 
-
 import com.daniel.backend.auth.entity.Users;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
-
-import java.util.Optional;
 
 @Repository
 public interface UserRepo extends JpaRepository<Users, Long> {

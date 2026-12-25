@@ -7,15 +7,6 @@ import com.daniel.backend.file.dto.S3ObjectDto;
 import com.daniel.backend.file.entity.Files;
 import com.daniel.backend.file.repo.FileRepo;
 import com.daniel.backend.publicsharing.repo.PublicFileAccessTokenRepo;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-import software.amazon.awssdk.core.ResponseBytes;
-import software.amazon.awssdk.core.sync.RequestBody;
-import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.*;
-
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -28,6 +19,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import software.amazon.awssdk.core.ResponseBytes;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.*;
 
 @Service
 public class StorageService {
@@ -42,12 +41,11 @@ public class StorageService {
     private final PublicFileAccessTokenRepo publicFileAccessTokenRepo;
 
     public StorageService(
-        S3Client s3Client,
-        FileRepo fileRepo,
-        UserRepo userRepo,
-        AuditLogService auditLogService,
-        PublicFileAccessTokenRepo publicFileAccessTokenRepo
-    ){
+            S3Client s3Client,
+            FileRepo fileRepo,
+            UserRepo userRepo,
+            AuditLogService auditLogService,
+            PublicFileAccessTokenRepo publicFileAccessTokenRepo) {
 
         this.s3Client = s3Client;
         this.fileRepo = fileRepo;
@@ -76,16 +74,13 @@ public class StorageService {
         String timestampFileName = System.currentTimeMillis() + "-" + actualFileName;
         String s3Key = (folderPath + timestampFileName).replaceAll("\\s+", "_");
 
-        PutObjectRequest putObjectRequest = PutObjectRequest.builder()
-                .bucket(bucketName)
-                .key(s3Key)
-                .build();
+        PutObjectRequest putObjectRequest =
+                PutObjectRequest.builder().bucket(bucketName).key(s3Key).build();
 
         s3Client.putObject(putObjectRequest, RequestBody.fromFile(fileObj));
         fileObj.delete();
 
-        Users owner = userRepo.findByEmail(ownerEmail)
-                .orElseThrow(() -> new RuntimeException("Owner not found"));
+        Users owner = userRepo.findByEmail(ownerEmail).orElseThrow(() -> new RuntimeException("Owner not found"));
 
         Files metadata = Files.builder()
                 .s3Key(s3Key)
@@ -96,25 +91,18 @@ public class StorageService {
 
         fileRepo.save(metadata);
 
-        auditLogService.log(
-                "FILE_UPLOAD",
-                ownerEmail,
-                metadata,
-                "Uploaded file: " + actualFileName
-        );
+        auditLogService.log("FILE_UPLOAD", ownerEmail, metadata, "Uploaded file: " + actualFileName);
 
         return "File uploaded successfully: " + s3Key;
     }
 
     public byte[] downloadFile(String fileName) {
-        if(!doesFileExist(fileName)) {
+        if (!doesFileExist(fileName)) {
             throw new RuntimeException("File not found: " + fileName);
         }
 
-        GetObjectRequest getObjectRequest = GetObjectRequest.builder()
-                .bucket(bucketName)
-                .key(fileName)
-                .build();
+        GetObjectRequest getObjectRequest =
+                GetObjectRequest.builder().bucket(bucketName).key(fileName).build();
 
         ResponseBytes<GetObjectResponse> objectBytes = s3Client.getObjectAsBytes(getObjectRequest);
         return objectBytes.asByteArray();
@@ -165,8 +153,8 @@ public class StorageService {
                         "FILE_MOVE",
                         file.getOwner().getEmail(),
                         null,
-                        "Moved file from '" + getBaseName(oldDisplayName) + "' to '" + getBaseName(newDisplayName) + "'"
-                );
+                        "Moved file from '" + getBaseName(oldDisplayName) + "' to '" + getBaseName(newDisplayName)
+                                + "'");
 
             } catch (Exception e) {
                 System.err.println("Failed to move file: " + file.getS3Key() + " - " + e.getMessage());
@@ -203,8 +191,7 @@ public class StorageService {
                         "FILE_DELETE",
                         email,
                         null,
-                        "Deleted file as part of folder removal: " + getBaseName(file.getDisplayName())
-                );
+                        "Deleted file as part of folder removal: " + getBaseName(file.getDisplayName()));
 
                 fileRepo.delete(file);
 
@@ -216,10 +203,8 @@ public class StorageService {
 
     private boolean doesFileExist(String fileName) {
         try {
-            GetObjectRequest getObjectRequest = GetObjectRequest.builder()
-                    .bucket(bucketName)
-                    .key(fileName)
-                    .build();
+            GetObjectRequest getObjectRequest =
+                    GetObjectRequest.builder().bucket(bucketName).key(fileName).build();
             s3Client.getObject(getObjectRequest);
             return true;
         } catch (Exception e) {
@@ -238,7 +223,8 @@ public class StorageService {
             actualFileName = originalFileName.substring(originalFileName.lastIndexOf("/") + 1);
         }
 
-        String safeFilename = System.currentTimeMillis() + "-" + Paths.get(actualFileName).getFileName();
+        String safeFilename =
+                System.currentTimeMillis() + "-" + Paths.get(actualFileName).getFileName();
         File convertedFile = new File(System.getProperty("java.io.tmpdir"), safeFilename);
         try (FileOutputStream fos = new FileOutputStream(convertedFile)) {
             fos.write(file.getBytes());
@@ -255,8 +241,8 @@ public class StorageService {
         return getS3ObjectDtos(dbFiles);
     }
 
-
-    private List<S3ObjectDto> mapDbFilesToDtos(List<Files> dbFiles, Map<String, S3Object> s3ObjectMap, List<S3ObjectDto> dtos) {
+    private List<S3ObjectDto> mapDbFilesToDtos(
+            List<Files> dbFiles, Map<String, S3Object> s3ObjectMap, List<S3ObjectDto> dtos) {
         for (Files dbFile : dbFiles) {
             S3Object s3Object = s3ObjectMap.get(dbFile.getS3Key());
             if (s3Object != null) {
@@ -268,8 +254,9 @@ public class StorageService {
                         s3Object.lastModified(),
                         dbFile.getDisplayName(),
                         deletedAt,
-                        deletedAt == null ? null : deletedAt.plus(AutoCleanupService.TRASH_RETENTION_DAYS, ChronoUnit.DAYS)
-                );
+                        deletedAt == null
+                                ? null
+                                : deletedAt.plus(AutoCleanupService.TRASH_RETENTION_DAYS, ChronoUnit.DAYS));
                 dtos.add(dto);
             }
         }
@@ -282,8 +269,7 @@ public class StorageService {
     }
 
     public void renameFile(String s3Key, String newDisplayName) {
-        Files metadata = fileRepo.findByS3Key(s3Key)
-                .orElseThrow(() -> new RuntimeException("File not found"));
+        Files metadata = fileRepo.findByS3Key(s3Key).orElseThrow(() -> new RuntimeException("File not found"));
 
         String oldDisplayName = metadata.getDisplayName();
         metadata.setDisplayName(newDisplayName);
@@ -292,15 +278,14 @@ public class StorageService {
                 "FILE_RENAME",
                 metadata.getOwner().getEmail(),
                 null,
-                "Renamed file from '" + getBaseName(oldDisplayName) + "' to '" + getBaseName(newDisplayName) + "'"
-        );
+                "Renamed file from '" + getBaseName(oldDisplayName) + "' to '" + getBaseName(newDisplayName) + "'");
 
         fileRepo.save(metadata);
     }
 
     public String getDisplayName(String s3Key) {
-        Files metadata = fileRepo.findByS3Key(s3Key)
-                .orElseThrow(() -> new RuntimeException("File not found in metadata"));
+        Files metadata =
+                fileRepo.findByS3Key(s3Key).orElseThrow(() -> new RuntimeException("File not found in metadata"));
         return metadata.getDisplayName();
     }
 
@@ -313,8 +298,7 @@ public class StorageService {
     }
 
     public String softDeleteFile(String fileName) {
-        Files metadata = fileRepo.findByS3Key(fileName)
-                .orElseThrow(() -> new RuntimeException("File not found"));
+        Files metadata = fileRepo.findByS3Key(fileName).orElseThrow(() -> new RuntimeException("File not found"));
 
         metadata.setDeletedAt(LocalDateTime.now());
         fileRepo.save(metadata);
@@ -323,15 +307,13 @@ public class StorageService {
                 "FILE_SOFT_DELETE",
                 metadata.getOwner().getEmail(),
                 metadata,
-                "Soft-deleted file: " + getBaseName(metadata.getDisplayName())
-        );
+                "Soft-deleted file: " + getBaseName(metadata.getDisplayName()));
 
         return "File moved to trash: " + fileName;
     }
 
     public String restoreFile(String fileName) {
-        Files metadata = fileRepo.findByS3Key(fileName)
-                .orElseThrow(() -> new RuntimeException("File not found"));
+        Files metadata = fileRepo.findByS3Key(fileName).orElseThrow(() -> new RuntimeException("File not found"));
 
         if (metadata.getDeletedAt() == null) {
             throw new RuntimeException("File is not in trash");
@@ -344,16 +326,14 @@ public class StorageService {
                 "FILE_RESTORE",
                 metadata.getOwner().getEmail(),
                 metadata,
-                "Restored file from trash: " + getBaseName(metadata.getDisplayName())
-        );
+                "Restored file from trash: " + getBaseName(metadata.getDisplayName()));
 
         return "File restored from trash: " + fileName;
     }
 
     @Transactional
     public String permanentlyDeleteFile(String fileName) {
-        Files metadata = fileRepo.findByS3Key(fileName)
-                .orElseThrow(() -> new RuntimeException("File not found"));
+        Files metadata = fileRepo.findByS3Key(fileName).orElseThrow(() -> new RuntimeException("File not found"));
 
         if (metadata.getDeletedAt() == null) {
             throw new RuntimeException("File must be in trash before permanent deletion");
@@ -376,8 +356,7 @@ public class StorageService {
                 "FILE_PERMANENT_DELETE",
                 metadata.getOwner().getEmail(),
                 metadata,
-                "Permanently deleted file: " + getBaseName(metadata.getDisplayName())
-        );
+                "Permanently deleted file: " + getBaseName(metadata.getDisplayName()));
 
         return "File permanently deleted: " + fileName;
     }
@@ -389,14 +368,11 @@ public class StorageService {
     }
 
     private List<S3ObjectDto> getS3ObjectDtos(List<Files> trashedFiles) {
-        ListObjectsV2Request request = ListObjectsV2Request.builder()
-                .bucket(bucketName)
-                .build();
+        ListObjectsV2Request request =
+                ListObjectsV2Request.builder().bucket(bucketName).build();
         List<S3Object> s3Objects = s3Client.listObjectsV2(request).contents();
-        Map<String, S3Object> s3ObjectMap = s3Objects.stream()
-                .collect(Collectors.toMap(S3Object::key, obj -> obj));
+        Map<String, S3Object> s3ObjectMap = s3Objects.stream().collect(Collectors.toMap(S3Object::key, obj -> obj));
 
         return mapDbFilesToDtos(trashedFiles, s3ObjectMap, new ArrayList<>());
     }
-
 }

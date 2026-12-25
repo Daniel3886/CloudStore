@@ -1,0 +1,31 @@
+package com.daniel.backend.publicsharing;
+
+import com.daniel.backend.file.Files;
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class PublicFileAccessToken {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(unique = true, nullable = false)
+    private String token;
+
+    @ManyToOne
+    @JoinColumn(name = "file_id", nullable = false)
+    private Files file;
+
+    private LocalDateTime expiresAt;
+
+    private boolean active;
+}

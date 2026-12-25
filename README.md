@@ -115,6 +115,8 @@ mvn spring-boot:run
 
 Backend will start on [http://localhost:8080](http://localhost:8080).
 
+Format the backend code with `mvn spotless:apply` (`mvn verify` fails if it is not formatted).
+
 ### Start Frontend
 
 ```bash

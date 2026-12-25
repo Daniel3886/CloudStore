@@ -1,0 +1,26 @@
+package com.daniel.backend.audit;
+
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/activity")
+@RequiredArgsConstructor
+class AuditLogController {
+
+    private final AuditLogService auditLogService;
+
+    @GetMapping("/all")
+    public List<AuditLogDto> getAllLogs(HttpServletRequest request) {
+        String email = request.getUserPrincipal().getName();
+        return auditLogService.getAllLogsForUser(email);
+    }
+
+    @GetMapping
+    public List<AuditLogDto> getLogsByPeriod(@RequestParam(defaultValue = "30") int days, HttpServletRequest request) {
+        String email = request.getUserPrincipal().getName();
+        return auditLogService.getLogsForPeriod(email, days);
+    }
+}
